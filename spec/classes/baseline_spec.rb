@@ -118,6 +118,12 @@ describe 'baseline' do
 
         it { is_expected.not_to contain_class('baseline::journald') }
       end
+
+      context 'with manage_file_permissions => false' do
+        let(:params) { { manage_file_permissions: false } }
+
+        it { is_expected.not_to contain_class('baseline::file_permissions') }
+      end
     end
   end
 end

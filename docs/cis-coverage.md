@@ -21,8 +21,7 @@ per CIS chapter. Host migration steps are in [migration.md](migration.md).
 | Partial | Some recommendations in the section are implemented, others deviate. |
 | Planned / Undecided | Not implemented yet / no decision yet. |
 
-Statuses marked *(proposed)* come from the migration brief and haven't been
-confirmed yet.
+Every section has a confirmed status; none are left *(proposed)*.
 
 ## Section overview
 
@@ -55,8 +54,8 @@ confirmed yet.
 | 6.1 | System logging (journald, rsyslog, log files) | Enforced, with parts replaced | 6.1.1 (journald) enforced by `baseline::journald`; 6.1.1.1.3 and 6.1.2 (rsyslog) replaced by Fluent Bit, which ships the whole journal (control repo `syslog::client`). 6.1.1.1.4–5 monitored (Manual). 6.1.3.1 (log file access) monitored; each service sets its own. |
 | 6.2 | System auditing (auditd) | Omitted | Every 6.2 control is Level 2. Anything Wazuh needs from the host is set up through Wazuh. |
 | 6.3 | Integrity checking (AIDE) | Replaced | Wazuh file integrity monitoring instead of AIDE. |
-| 7.1 | System file and directory access | Partial *(proposed)* | Identity-file permissions enforced; world-writable, unowned, and SUID/SGID review monitored by SCA. |
-| 7.2 | Local user and group settings | Monitored *(proposed)* | Wazuh SCA checks; home directory permissions may be enforced. |
+| 7.1 | System file and directory access | Enforced, with parts monitored | 7.1.1–7.1.10 (account files) enforced by `baseline::file_permissions`. 7.1.11–7.1.13 (world-writable, unowned, SUID/SGID) monitored by Wazuh SCA. |
+| 7.2 | Local user and group settings | Monitored | Wazuh SCA. Home directory checks (7.2.9–7.2.11) aren't enforced: service accounts with a shell keep application data in their homes. |
 
 ## Rule-level deviations
 
@@ -74,6 +73,7 @@ otherwise enforced (a different value, a per-role exception, and so on).
 | 5.1.9 | DisableForwarding | `yes` | `no` on remote development hosts | Editor port forwards; [5-access-control.md](controls/5-access-control.md#hl-ssh-009-forwarding-on-remote-development-hosts) |
 | 5.1.22 | PermitRootLogin | `no` | `yes` on Proxmox hosts | Cluster SSH as root; [5-access-control.md](controls/5-access-control.md#hl-ssh-022-root-logins-on-proxmox-hosts) |
 | 3.3.1.16–3.3.1.17 | log_martians | `1` | `0` on forwarding hosts | [3-network.md](controls/3-network.md#deviations) |
+| 5.4.1.5 | Inactive password lock | 45 days or less on every account with a password | useradd default only; existing accounts keep none | An expired password forces a change but never locks the admin account; [5-access-control.md](controls/5-access-control.md#hl-acct-007-no-inactive-lock-on-existing-accounts) |
 
 ## Rationale
 
@@ -120,14 +120,38 @@ incoming traffic dropped by default, and outgoing and routed traffic set by
 role. Zones and ports are site-specific, so none of it lives in the baseline.
 See [4-host-based-firewall.md](controls/4-host-based-firewall.md).
 
-### 6.2 System auditing: Wazuh instead of the CIS auditd rule set
+### 6.1 System logging: Fluent Bit instead of rsyslog forwarding
 
-_TODO_
+Fluent Bit, configured in the control repo (`syslog::client`), reads the whole
+journal and ships it to Loki, along with the few logs that only exist as
+files. The rsyslog rules (6.1.2) and journald's forwarding to rsyslog
+(6.1.1.1.3) are therefore replaced. rsyslog stays installed only to keep the
+usual files in `/var/log` for reading on the host. journald itself is
+enforced by `baseline::journald`. See
+[6-logging-and-auditing.md](controls/6-logging-and-auditing.md#system-logging-61).
+
+### 6.2 System auditing: omitted
+
+Every recommendation in 6.2 (auditd and its rules) is Level 2, so none is
+adopted. Anything Wazuh needs from the host is configured through Wazuh.
 
 ### 6.3 Integrity checking: Wazuh FIM instead of AIDE
 
-_TODO_
+Wazuh's file integrity monitoring covers what AIDE would: a baseline of
+system files, checked on a schedule, with changes reported centrally rather
+than in a local mail. AIDE isn't installed.
 
 ### 7.1 / 7.2 Report-only checks
 
-_TODO_
+The account files' permissions (7.1.1–7.1.10) are enforced. The rest of
+chapter 7 is reported by Wazuh SCA rather than fixed by Puppet:
+
+- 7.1.11–7.1.13 (world-writable, unowned, SUID/SGID files) scan every
+  filesystem, which is too slow for each Puppet run, and the right fix for a
+  finding depends on what the file is.
+- 7.2.1–7.2.8 (account consistency) need a person to decide between
+  renumbering, merging or removing accounts.
+- 7.2.9–7.2.11 (home directories and dot files) count every account with a
+  shell, including service accounts whose home is an application's data
+  directory. Tightening those could break the application, and Proxmox's
+  `/root/.forward` is needed for its mail.

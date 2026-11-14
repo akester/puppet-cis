@@ -60,6 +60,9 @@
 #   Keep journald running, persistent and compressed, with no remote receiver
 #   (baseline::journald).
 #
+# @param manage_file_permissions
+#   Manage ownership and mode of the account files (baseline::file_permissions).
+#
 # @param services_allow
 #   Services baseline::services leaves alone on this host, added to
 #   `baseline::services::allow`. For a profile that declares `baseline` and
@@ -68,24 +71,25 @@
 # @example
 #   include baseline
 class baseline (
-  Boolean          $manage_sysctl      = true,
-  Boolean          $manage_kmod        = true,
-  Boolean          $manage_mounts      = true,
-  Boolean          $manage_apt         = true,
-  Boolean          $manage_apparmor    = true,
-  Boolean          $manage_bootloader  = true,
-  Boolean          $manage_process     = true,
-  Boolean          $manage_banners     = true,
-  Boolean          $manage_services    = true,
-  Boolean          $manage_cron        = true,
-  Boolean          $manage_at          = true,
-  Boolean          $manage_ssh         = true,
-  Boolean          $manage_sudo        = true,
-  Boolean          $manage_pam         = true,
-  Boolean          $manage_accounts    = true,
-  Boolean          $manage_environment = true,
-  Boolean          $manage_journald    = true,
-  Array[String[1]] $services_allow     = [],
+  Boolean          $manage_sysctl           = true,
+  Boolean          $manage_kmod             = true,
+  Boolean          $manage_mounts           = true,
+  Boolean          $manage_apt              = true,
+  Boolean          $manage_apparmor         = true,
+  Boolean          $manage_bootloader       = true,
+  Boolean          $manage_process          = true,
+  Boolean          $manage_banners          = true,
+  Boolean          $manage_services         = true,
+  Boolean          $manage_cron             = true,
+  Boolean          $manage_at               = true,
+  Boolean          $manage_ssh              = true,
+  Boolean          $manage_sudo             = true,
+  Boolean          $manage_pam              = true,
+  Boolean          $manage_accounts         = true,
+  Boolean          $manage_environment      = true,
+  Boolean          $manage_journald         = true,
+  Boolean          $manage_file_permissions = true,
+  Array[String[1]] $services_allow          = [],
 ) {
   if $manage_sysctl {
     contain baseline::sysctl
@@ -153,5 +157,9 @@ class baseline (
 
   if $manage_journald {
     contain baseline::journald
+  }
+
+  if $manage_file_permissions {
+    contain baseline::file_permissions
   }
 }
