@@ -112,6 +112,12 @@ describe 'baseline' do
 
         it { is_expected.not_to contain_class('baseline::environment') }
       end
+
+      context 'with manage_journald => false' do
+        let(:params) { { manage_journald: false } }
+
+        it { is_expected.not_to contain_class('baseline::journald') }
+      end
     end
   end
 end

@@ -56,6 +56,10 @@
 # @param manage_environment
 #   Manage the shell idle timeout and default umask (baseline::environment).
 #
+# @param manage_journald
+#   Keep journald running, persistent and compressed, with no remote receiver
+#   (baseline::journald).
+#
 # @param services_allow
 #   Services baseline::services leaves alone on this host, added to
 #   `baseline::services::allow`. For a profile that declares `baseline` and
@@ -80,6 +84,7 @@ class baseline (
   Boolean          $manage_pam         = true,
   Boolean          $manage_accounts    = true,
   Boolean          $manage_environment = true,
+  Boolean          $manage_journald    = true,
   Array[String[1]] $services_allow     = [],
 ) {
   if $manage_sysctl {
@@ -144,5 +149,9 @@ class baseline (
 
   if $manage_environment {
     contain baseline::environment
+  }
+
+  if $manage_journald {
+    contain baseline::journald
   }
 }

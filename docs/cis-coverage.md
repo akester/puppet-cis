@@ -52,9 +52,9 @@ confirmed yet.
 | 5.2 | Privilege escalation (sudo, su) | Enforced | `baseline::sudo` owns `/etc/sudoers`; site grants stay in `sudoers.d`. `su` limited to root. 5.2.4 omitted (Level 2). |
 | 5.3 | PAM | Enforced | Packages (5.3.1), pam-auth-update profiles (5.3.2) and module options (5.3.3) enforced; package upgrades via unattended-upgrades. `common-*` are left to pam-auth-update; the baseline manages the profiles and the modules' config files. Root isn't locked out (5.3.3.1.3, Level 2); complexity (5.3.3.2.3, Manual) is left to length and the dictionary check. |
 | 5.4 | User accounts and environment | Enforced, with deviations | 5.4.1 (password ageing) enforced by `baseline::accounts`, except the inactive lock on existing accounts (5.4.1.5, a deviation): an expired password forces a change but never locks the account. 5.4.1.2 omitted (Level 2); 5.4.1.6 monitored. 5.4.2 enforced, with per-host allow lists for system accounts that need a shell (5.4.2.7); the UID/GID checks and root's `PATH` are monitored. 5.4.3 enforced by `baseline::environment` (TMOUT, umask 027); 5.4.3.1 omitted (Level 2). |
-| 6.1 | System logging (journald, rsyslog, log files) | Planned | |
-| 6.2 | System auditing (auditd) | Replaced | Wazuh. _TODO: will auditd rules still be deployed as a Wazuh data source?_ |
-| 6.3 | Integrity checking (AIDE) | Replaced | Wazuh file integrity monitoring. |
+| 6.1 | System logging (journald, rsyslog, log files) | Enforced, with parts replaced | 6.1.1 (journald) enforced by `baseline::journald`; 6.1.1.1.3 and 6.1.2 (rsyslog) replaced by Fluent Bit, which ships the whole journal (control repo `syslog::client`). 6.1.1.1.4–5 monitored (Manual). 6.1.3.1 (log file access) monitored; each service sets its own. |
+| 6.2 | System auditing (auditd) | Omitted | Every 6.2 control is Level 2. Anything Wazuh needs from the host is set up through Wazuh. |
+| 6.3 | Integrity checking (AIDE) | Replaced | Wazuh file integrity monitoring instead of AIDE. |
 | 7.1 | System file and directory access | Partial *(proposed)* | Identity-file permissions enforced; world-writable, unowned, and SUID/SGID review monitored by SCA. |
 | 7.2 | Local user and group settings | Monitored *(proposed)* | Wazuh SCA checks; home directory permissions may be enforced. |
 
