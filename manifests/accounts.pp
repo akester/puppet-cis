@@ -43,7 +43,9 @@ class baseline::accounts (
     file_line { "login.defs ${key}":
       path  => '/etc/login.defs',
       line  => "${key} ${value}",
-      match => "^\\s*#?\\s*${key}\\s",
+      # Uncommented lines only: login.defs's comment block also names these keys, so allowing
+      # "#" matches several lines and file_line fails. If the key is absent the line is appended.
+      match => "^\\s*${key}\\s",
     }
   }
 

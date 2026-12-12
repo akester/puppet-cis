@@ -22,7 +22,7 @@ describe 'baseline::accounts' do
       }.each do |id, (key, line)|
         it "#{id}: login.defs sets #{line}" do
           is_expected.to contain_file_line("login.defs #{key}")
-            .with(path: '/etc/login.defs', line: line, match: "^\\s*#?\\s*#{key}\\s")
+            .with(path: '/etc/login.defs', line: line, match: "^\\s*#{key}\\s")
         end
       end
 
