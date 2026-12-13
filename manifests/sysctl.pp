@@ -42,7 +42,7 @@ class baseline::sysctl (
   Integer[1, 2]        $ptrace_scope                 = 2,
   Boolean              $apparmor_restrict_unconfined = true,
   Boolean              $ipv4_forwarding              = false,
-  Integer[1, 2]        $rp_filter                    = 1,
+  Integer[0, 1, 2]     $rp_filter                    = 1,
   Optional[Boolean]    $log_martians                 = undef,
   Boolean              $manage_ipv6                  = true,
   Boolean              $ipv6_forwarding              = false,
